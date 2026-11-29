@@ -1,0 +1,38 @@
+{
+ "schema_version": 3,
+ "domain": "legal",
+ "zweck": "AUSSAGEWERK, Rechtsvariante (2026-10-12). Eine Aussage ist ihr Wortlaut und ihre Belege, sonst nichts: keine Art, keine Begriffe, keine Beziehungen zwischen Begriffen, keine Relevanz, keine Sicherheit. Ein Beleg ist entweder eine Stelle in einem Dokument des Belegwerks (doc_id, Zeichenstellen und wörtliches Zitat, mit cite geprüft) oder eine andere Aussage dieses Speichers (ihre Kennung). Gemacht von `aussagewerk create`; diese Datei ist die Schema-Autorität dieses Speichers, ihre Vokabulare sind geschlossen.",
+ "record_types": {
+  "statement": {
+   "fields": {
+    "id": "S-<n>; die Kennung trägt keine Bedeutung",
+    "text": "der Wortlaut: ein Satz, der wahr oder falsch sein kann, Byte für Byte so gespeichert, wie er eingetragen wurde",
+    "text_lang": "optional; fehlt = Deutsch ('de'), 'en' für Englisch",
+    "belege": "Belege aus Dokumenten: {doc_id, text_start, text_end, quote, printed_pages?, work?}. Das Zitat sind die Bytes des Dokuments an diesen Stellen; das Belegwerk bestätigt sie mit cite, beim Eintragen und vor jedem Zeigen",
+    "statement_links": "Belege aus Aussagen: Links vom Typ supports auf andere Aussagen dieses Speichers (Aussagenbeleg). Der Link steht auf der Aussage, die belegt wird; von der anderen Seite gelesen heißt er 'stützt'",
+    "status": "proposed (von einem Agenten vorgeschlagen) oder ein Status, den nur die Inhaberin vergibt",
+    "entered_by": "wer an der Tür stand: agent oder der Eigentümer-Token des Profils",
+    "statement_author": "wer den Satz geschrieben hat: der Eigentümer-Token des Profils, llm, oder <Token>+llm",
+    "origin": "aus welchem Gespräch der Vorschlag kam; die Tür hängt ihre eigene Zeile an",
+    "note": "optional: die aktuelle Arbeitsnotiz der Inhaberin zu dieser Aussage"
+   },
+   "vocab": {
+    "kind": {
+     "values": [],
+     "hinweis": "Keine Art: die Datenbank nimmt in dieser Spalte nur NULL."
+    },
+    "status": {
+     "values": ["proposed", "attested", "corrected", "rejected", "parked", "conjectured"],
+     "hinweis": "Agenten schreiben nur proposed. attested heißt: von der Inhaberin geprüft, der Beleg trägt den Satz."
+    },
+    "statement_link_type": {
+     "values": ["supports"],
+     "hinweis": "Der einzige Link zwischen Aussagen: eine Aussage ist Beleg einer anderen."
+    },
+    "text_lang": {
+     "values": ["de", "en", null]
+    }
+   }
+  }
+ }
+}

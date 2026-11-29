@@ -1,0 +1,286 @@
+{
+  "schema_version": 3,
+  "zweck": "Research statement-store schema: verbatim statements and evidence, human rulings, terms and legacy record shapes.",
+  "record_types": {
+    "statement": {
+      "file": "statements.jsonl",
+      "fields": {
+        "id": "unique, NUMERIC: S-<n>, enforced by the checker. The id carries NO semantics — semantics live only in fields ",
+        "text": "one truth-apt sentence; wording preserved verbatim from the source proposal or Owner",
+        "text_lang": "optional; absent = German ('de'); 'en' for English-language-literature claims",
+        "kind": "claim type (vocab kind)",
+        "composition": "atomic | compound (vocab composition)",
+        "components": "compound only: ordered list of statement ids; empty/absent for atomic",
+        "relation": "OPTIONAL, atomic only: {subject_term, relation_type, object_term, sign} using vocab relation_type/sign; fill only when trivially clear, otherwise leave null and ask Owner",
+        "statement_links": "OPTIONAL list of {type, target}: how THIS statement relates to another statement (vocab statement_link_type). Pure information — nothing executes on it (no defeat, no propagation). In science one author says A and another not-A; both stay recorded. The link stands on the statement being written, never on the one it points at, so no act writes a record outside itself (L4 Never). A DERIVED statement carries its premises here as derived_from links, in the order they were given ",
+        "derivation": "OPTIONAL, derived statements only : one or two sentences in Owner's words saying HOW the conclusion follows from the statements the derived_from links name. Free text, stored verbatim, nothing checks it. A derivation without derived_from links is refused at the door: there is nothing for it to be about",
+        "frage": "OPTIONAL, on trial : Owner's generating question, VERBATIM — provenance for synthesized statements (answers drawn from several passages, carried by a Beleg-set). DRIFT GUARD: only a question Owner actually asked may stand here, never an agent-invented one; agents never derive rules from this field",
+        "operationalises": "OPTIONAL, item-statements only: list of term ids this questionnaire item operationalises (Owner item model: 'item_i operationalises RWA'; an item may operationalise a construct AND one of its components). The item itself is the statement (verbatim item text; Beleg = the paper that introduced it)",
+        "confidence": "OPTIONAL: the PROPOSER'S confidence that the record is correct (vocab confidence). Pure information for Owner's stratified error-rate calibration — nothing executes on it, and it never substitutes for Owner's status ruling",
+        "confidence_basis": "OPTIONAL free text: the factors behind the confidence rating (Text-Nähe, Belegzahl/-unabhängigkeit, Ära der Anker, Synthesegrad, OCR-Route, Kategoriegrenz-Risiko, ...)",
+        "belege": "list of evidence refs {evidence_id, source (repo-relative file), work, printed_pages, doc_id?}; attribution of the statement is derived from these (authors/works of the evidence texts). May be empty only if composition=compound (evidence lives in the components), if the statement carries derived_from links , or no_support_found=true",
+        "no_support_found": "true = no text Beleg attached yet (search open or came up empty); flags human-checking/search priority . Orthogonal to status: Owner can attest a statement whose Beleg search is still open. A DERIVED statement is not such a case : its evidence is the statements it follows from and no Beleg search is open on it, so the door writes false there",
+        "status": "vocab status; agents may only ever write 'proposed'",
+        "status_note": "the Door's current provenance text for the ruling that produced the status; distinct from both the append-only ruling note and the mutable record note",
+        "repair": "OPTIONAL, rejected only: 'sentence' | 'beleg' | null — which move would fix the record, carried over from the annotator's fehler_a/fehler_b (Contract E §E.20 (7): a = den Satz zu ändern würde es beheben; b = einen anderen Beleg zu wählen würde es beheben). Without it both errors collapse into one 'rejected' and the repair route — the whole point of splitting a from b — is lost. A 'verwerfen' rejection carries NO repair : it asserts no error, so no move would fix it; its 'grund' says why instead",
+        "grund": "OPTIONAL, OPEN free text: the reason of the ruling that produced the current status. REQUIRED on 'verwerfen' ; allowed on any other response and stored the same way. Not 'status_note' (the door's own sentence about the ruling) and not the annotator's note (Owner's note, about anything, which stays on its statement): 'grund' is why this verdict fell. Open, so nothing checks it",
+        "text_original": "Pre-correction wording, preserved verbatim. Whitespace-only normalization is recorded; changes beyond whitespace require human review. The original ruling is append-only.",
+        "relevance": "OPTIONAL: vocab relevance. Home for the annotator's relevance_override; a 'park' ruling writes 'niedrig' here (§E.20 (8)). Pure information — nothing executes on it",
+        "ruling": "OPTIONAL: {run, response, ts} — which annotation run produced the current status, the verbatim annotator response, and its UTC timestamp. Provenance for the calibration: without it a status cannot be traced back to the sheet that produced it",
+        "origin": "which thread/session proposed the record, optionally completed after ingestion with Owner-requested research-question context while the statement is proposed; existing text is preserved and additions are made only through the door",
+        "statement_author": "who wrote the sentence as it stands: the owner token, llm or the owner token+llm (vocab statement_author; owner stands for the profile's person.owner_token). Set at ingest (default by the door: llm under --by agent, the owner token under --by OWNER_TOKEN); korrigieren in a sitting sets the owner token, text_original keeps the earlier wording ",
+        "terms": "term ids occurring in the sentence (index, not components)",
+        "note": "OPTIONAL current working note on this statement. Apply may copy a ruling note here; the dedicated Door act may replace it. Earlier values remain in Dolt history, and the append-only ruling note is never rewritten"
+      },
+      "vocab": {
+        "kind": {
+          "values": [
+            "definition",
+            "classification",
+            "causal",
+            "probabilistic",
+            "condition",
+            "item"
+          ],
+          "item_hinweis": "A questionnaire item is a verbatim statement with evidence from its original source; operationalises names its target constructs.",
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "composition": {
+          "values": [
+            "atomic",
+            "compound"
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "relation_type": {
+          "values": [
+            "is_influenced_by",
+            "correlates_with",
+            "type_of",
+            "part_of",
+            "manifestation_of",
+            "operationalises"
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner.",
+          "growth_rule": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "sign": {
+          "values": [
+            "+",
+            "-",
+            null
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "status": {
+          "values": [
+            "proposed",
+            "attested",
+            "corrected",
+            "rejected",
+            "parked",
+            "conjectured"
+          ],
+          "ruling_map": "ja -> attested; korrigieren -> corrected, with sentence repair; fehler_a -> rejected, sentence repair; fehler_b -> rejected, evidence repair; verwerfen -> rejected without asserted error, with required reason; park -> parked, low relevance; skip -> proposed, seen and undecided. Only explicit human rulings produce these transitions.",
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "text_lang": {
+          "values": [
+            "de",
+            "en",
+            null
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "statement_author": {
+          "values": [
+            "owner",
+            "llm",
+            "owner+llm",
+            null
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "relevance": {
+          "values": [
+            "hoch",
+            "mittel",
+            "niedrig",
+            null
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "confidence": {
+          "values": [
+            "hoch",
+            "mittel",
+            "niedrig",
+            null
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "statement_link_type": {
+          "values": [
+            "supports",
+            "qualifies",
+            "contradicts",
+            "derived_from"
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner.",
+          "derived_from_hinweis": "A derived statement follows from at least two existing statements named in their given order. Human-authored entries may be attested; agent entries are proposed. Links are information and propagate no authority."
+        }
+      }
+    },
+    "segmentation": {
+      "table": "segmentations",
+      "zweck": "A mutable, Door-validated draft analysis of one exact wording of a statement. The approval ladder is named in advance, but the accepted Draft-only pilot writes no state other than draft. Search, embeddings and inference are not decided here. A partial segmentation is an intended result: an unknown or not-yet-representable relation is left partial, never completed with an approximate relation_type.",
+      "fields": {
+        "id": "unique, numeric SEG-<n>; carries no semantics",
+        "statement_id": "the stable statement record this segmentation analyses",
+        "approval_state": "draft | proposed | attested; only draft is Door-writable in schema version 1",
+        "schema_version": "the segmentation payload schema; version 1 is defined below",
+        "payload": "JSON validated by the Door before every create, update or rebase",
+        "statement_text_hash": "SHA-256 of the exact UTF-8 statement wording the payload spans address; a mismatch is shown as stale and is never silently repaired",
+        "created_by": "agent | owner token",
+        "created_at": "UTC timestamp",
+        "updated_by": "agent | owner token",
+        "updated_at": "UTC timestamp",
+        "origin": "optional provenance text, stored verbatim"
+      },
+      "vocab": {
+        "approval_state": {
+          "values": [
+            "draft",
+            "proposed",
+            "attested"
+          ]
+        },
+        "coverage": {
+          "values": [
+            "unstarted",
+            "partial",
+            "complete"
+          ]
+        },
+        "argument_role_v1": {
+          "values": [
+            "influencer",
+            "affected",
+            "associate",
+            "instance",
+            "type",
+            "part",
+            "whole",
+            "manifestation",
+            "construct",
+            "indicator",
+            "agent",
+            "patient",
+            "experiencer",
+            "attitude_holder",
+            "attitude_content",
+            "attitude_object",
+            "member",
+            "group",
+            "allocator",
+            "resource",
+            "recipient",
+            "beneficiary",
+            "comparand",
+            "comparison_reference",
+            "comparison_dimension"
+          ]
+        },
+        "condition_kind_v1": {
+          "values": [
+            "antecedent",
+            "population",
+            "context",
+            "temporal"
+          ]
+        },
+        "functional_form_v1": {
+          "values": [
+            "unspecified",
+            "stated_linear",
+            "stated_monotonic",
+            "stated_threshold",
+            "stated_saturating"
+          ]
+        }
+      },
+      "schema_versions": {
+        "1": {
+          "top_level": [
+            "coverage",
+            "substatements",
+            "term_occurrences",
+            "relations",
+            "scalar_readings"
+          ],
+          "substatement_text": "text_kind is required. verbatim means text equals the ordered concatenation of its exact source spans; reconstructed marks an analysis wording that does not claim to occur verbatim.",
+          "relation": "relation_type, one or more predicate_spans, at least two controlled-role arguments, and one or more substatement_ids; direction is absent here and lives only in scalar_readings.",
+          "scalar_readings": "directional_association carries predictor and outcome with higher/lower directions plus functional_form; temporal_change is a distinct shape.",
+          "coverage_rule": "unstarted requires an empty corresponding array; partial and complete may be empty, with complete plus empty meaning checked and none found.",
+          "span_rule": "zero-based Unicode code-point indexes, half-open [start,end), exact text witness, ordered; multiple and overlapping spans are allowed.",
+          "partial_rule": "partial is a valid finished result of the present analysis attempt. The Door never invents or requires an approximate relation_type to make a payload look complete.",
+          "later_not_v1": [
+            "source-near relation wording beside the normalized relation family",
+            "nested actions",
+            "coreference",
+            "directional_effect",
+            "comparative_level",
+            "tendency modality"
+          ]
+        }
+      }
+    },
+    "process_note": {
+      "file": "checks/process_notes.jsonl",
+      "fields": {
+        "id": "unique, numeric: P-<n> (enforced)",
+        "kind": "vocab process_note_kind — what the note DOES, not what it is about",
+        "text": "Owner's wording VERBATIM (rule 6), the note or the part of it that constitutes this act. One note may yield several process_notes; each carries only its own act, quoted exactly",
+        "from_ruling": "{run, id, response} — the annotation run, the ruled record, and the response the note travelled with",
+        "instances": "ids showing the SAME thing: the point of a defect class is that it has more than one member. A class with one instance is a note; a class with twelve is a process defect",
+        "detectable": "how a machine could catch this before a sheet is cut, or null when only Owner can. THIS IS THE OPTIMISATION FIELD: a defect that is mechanically detectable must never reach Owner again",
+        "status": "proposed (agents) | pursue | parked | dropped — beyond proposed only Owner, as with leads",
+        "status_note": "free text by Owner"
+      },
+      "zweck": "Research statement-store schema: verbatim statements and evidence, human rulings, terms and legacy record shapes.",
+      "vocab": {
+        "kind": {
+          "values": [
+            "defect_class",
+            "beleg_question",
+            "tooling",
+            "material"
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner.",
+          "growth_rule": "Application vocabulary; changes require an explicit design decision by the store owner."
+        },
+        "status": {
+          "values": [
+            "proposed",
+            "pursue",
+            "parked",
+            "dropped"
+          ],
+          "quelle": "Application vocabulary; changes require an explicit design decision by the store owner."
+        }
+      }
+    },
+    "term": {
+      "file": "terms.jsonl",
+      "fields": {
+        "id": "unique, NUMERIC: T-<n>, enforced by the checker; no semantics in ids",
+        "label": "verbatim from the source, in the source's language; never normalized (Hale et al. 2020: labels stay the source's; mapping is a separate explicit step)",
+        "label_alt": "the other-language label where the source layer carries one (e.g. German gloss of an EN component); null otherwise",
+        "definition_beleg": "evidence ref if a source defines the term; null otherwise — agents never invent definitions",
+        "statements": "statement ids the term occurs in",
+        "note": "free text"
+      },
+      "zweck": "Retrieval index and future mapping anchors (theory-to-theory, theory-to-study). Terms are NOT components of statements."
+    }
+  }
+}
